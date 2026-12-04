@@ -28,8 +28,8 @@ Before you start, ensure you have:
 
 | Requirement | Notes |
 | --- | --- |
-| **Java 17+** | JPro officially supports up to Java 25 |
-| **JavaFX 17 - 25** | Ensure your project uses a supported JavaFX version |
+| **Java 17+** | JPro officially supports up to Java 27 |
+| **JavaFX 21 - 27** | Ensure your project uses a supported JavaFX version. JavaFX 27 needs Java 25 or newer |
 | **Gradle or Maven** | Use whichever suits your preference |
 | **Modern Browser** | JPro works on both desktop and mobile browsers so long as there is a stable internet connection |
 
@@ -83,7 +83,7 @@ buildscript {
   }
 
   dependencies {
-    classpath "one.jpro:jpro-gradle-plugin:2026.3.0"
+    classpath "one.jpro:jpro-gradle-plugin:2026.5.0"
   }
 }
 ```
@@ -110,7 +110,7 @@ repositories {
 
 javafx {
     version = "$javafxVersion"
-    modules = ['javafx.graphics', 'javafx.controls', 'javafx.fxml', 'javafx.media', 'javafx.web']
+    modules = ['javafx.controls', 'javafx.fxml']
 }
 
 dependencies {
@@ -119,7 +119,7 @@ dependencies {
 
 application {
     // Define the main class for the application.
-    mainClassName = 'one.jpro.hellojpro.HelloJProFXML'
+    mainClass = 'one.jpro.hellojpro.HelloJPro'
 }
 
 jpro {
@@ -132,9 +132,9 @@ The `gradle.properties` file defines all necessary version strings. It looks lik
 
 ```
 projectVersion = 1.0-SNAPSHOT
-jproVersion = 2026.3.0
+jproVersion = 2026.5.0
 javafxPluginVersion = 0.1.0
-javafxVersion = 24.0.2
+javafxVersion = 25.0.4
 ```
 
 ### `3` Run the app
@@ -161,7 +161,7 @@ Maven can be downloaded and installed [here](https://maven.apache.org/).
 
 Create the file `pom.xml` and put it into your **project's root directory**.
 
-You can either download a template file [here](https://github.com/JPro-one/HelloJPro-Maven/blob/master/pom.xml) or use the following:
+You can either download a template file [here](https://github.com/JPro-one/HelloJPro-Maven/blob/main/pom.xml) or use the following:
 
 ```xml
 <project xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
@@ -171,13 +171,13 @@ You can either download a template file [here](https://github.com/JPro-one/Hello
   <version>1.0-SNAPSHOT</version>
   <packaging>jar</packaging>
   <properties>
-    <jpro.version>2026.3.0</jpro.version>
+    <jpro.version>2026.5.0</jpro.version>
     <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
     <java.version>21</java.version>
     <maven.compiler.source>${java.version}</maven.compiler.source>
     <maven.compiler.target>${java.version}</maven.compiler.target>
     <maven.compiler.release>${java.version}</maven.compiler.release>
-    <javafx.version>24.0.2</javafx.version>
+    <javafx.version>25.0.4</javafx.version>
   </properties>
   <name>Hello JPro!</name>
   <url>https://www.jpro.one/</url>
@@ -219,25 +219,7 @@ You can either download a template file [here](https://github.com/JPro-one/Hello
     </dependency>
     <dependency>
       <groupId>org.openjfx</groupId>
-      <artifactId>javafx-web</artifactId>
-      <version>${javafx.version}</version>
-      <scope>compile</scope>
-    </dependency>
-    <dependency>
-      <groupId>org.openjfx</groupId>
-      <artifactId>javafx-swing</artifactId>
-      <version>${javafx.version}</version>
-      <scope>compile</scope>
-    </dependency>
-    <dependency>
-      <groupId>org.openjfx</groupId>
       <artifactId>javafx-fxml</artifactId>
-      <version>${javafx.version}</version>
-      <scope>compile</scope>
-    </dependency>
-    <dependency>
-      <groupId>org.openjfx</groupId>
-      <artifactId>javafx-media</artifactId>
       <version>${javafx.version}</version>
       <scope>compile</scope>
     </dependency>
@@ -275,7 +257,7 @@ To test your application during development, the `jproRun` command will run your
 
 | **JPro Command**                     | **Description**                                                                                                      |
 |--------------------------------------|----------------------------------------------------------------------------------------------------------------------|
-| `./gradlew jproRun` / `mvn jpro:run` | Runs and opens the application in a new browser tab, defined by the `mainClassName` in your build.gradle or pom.xml. |
+| `./gradlew jproRun` / `mvn jpro:run` | Runs and opens the application in a new browser tab, starting the main class set in your build.gradle or pom.xml. |
 | `ctrl+c`                             | Stops the app / server process running in the current terminal.                                                      |
 
 You can also run your server in the background and manage it using these commands:
@@ -290,12 +272,14 @@ You can also run your server in the background and manage it using these command
 
 When it's time to release or run your JPro server remotely, you can use the following commands to create a **zip-file** containing a build of the your project, including dependencies for both JPro and the current project.
 
-| Command                 | Release File Path                         |
-|-------------------------|-------------------------------------------|
-| `./gradlew jproRelease` | `build/distributions/<app-name>-jpro.zip` |
-| `mvn jpro:release`      | `target/<app-name>-jpro.zip`              |
+| Command                    | Release Path                              |
+|----------------------------|-------------------------------------------|
+| `./gradlew jproRelease`    | `build/distributions/<app-name>-jpro.zip` |
+| `mvn jpro:release`         | `target/<app-name>-jpro.zip`              |
+| `./gradlew jproReleaseDir` | `build/distributions/<app-name>-jpro/`    |
+| `mvn jpro:release-dir`     | `target/<app-name>-jpro/`                 |
 
-In the unzipped folder you can find a start-script: `bin/start.sh`. Run this to start your JPro server.
+In the release folder (unzipped, or produced directly by `jproReleaseDir` / `jpro:release-dir`) you can find a start-script: `bin/start.sh`. Run this to start your JPro server.
 
 # Using JPro
 
@@ -308,8 +292,8 @@ JPro properties below are available in both Gradle & Maven.
 
 | Property | Default value | Description |
 | --- | --- | --- |
-| jproVersion | The version of the `jpro-gradle-plugin` | The JPro-version to be used, for example: `2026.3.0` |
-| javafxVersion | "auto" | Possible values are `auto`, `latest`, or a specific supported version number e.g. `21`. |
+| jproVersion | The version of the `jpro-gradle-plugin` | The JPro-version to be used, for example: `2026.5.0` |
+| javafxVersion | "auto" | Possible values are `auto`, `latest`, or a specific supported version number e.g. `21`. `auto` and `latest` pick JavaFX 27, which needs Java 25 or newer. |
 | openingPath | "/" | On `jproRun` the Browser is automatically opened. This variable defines the path of the opened URL. |
 | port | 8080 | The port to which the server should listen. |
 | workingDir |  | The working directory of the JPro application. |
@@ -322,7 +306,10 @@ JPro properties below are available in both Gradle & Maven.
 | useFontConfig | false | Tells the Server, whether the library fontconfig should be used to resolve fonts. It's deactivated by default to make sure, the font is always the same. |
 | useModuleSystem | false | When set to true, all dependencies are loaded as modules. |
 | useZGC | true | When set to true, the ZGC is used as the garbage collector. |
-| ssl | false | When true, `jproRun` / `jproStart` serve HTTPS with an auto-generated self-signed localhost cert. Dev convenience only — `jproRelease` is unaffected. |
+| ssl | false | When true, `jproRun` / `jproStart` serve HTTPS with an auto-generated self-signed localhost cert. Dev convenience only; `jproRelease` is unaffected. |
+| desktop | `jpro.desktop` from `jpro.conf` | When true, runs the app in desktop mode: one user per JVM, behind the loadbalancer. |
+| useLoadbalancer | `false` (`true` in desktop mode) | When true, the app runs behind the JPro Loadbalancer: the release is self-contained and load-balanced (deploy with unzip + `./bin/start.sh`), and the run tasks run it the same way locally on `port`. Configured via the `jpro.loadbalancer` block in `jpro.conf`. With Maven, a load-balanced run builds a release and therefore needs the packaged jar, so use `mvn package jpro:run`. |
+| includeWindowsService | false | When true, a Windows release includes `install.bat` to run the app as a Windows service. Needs `nssm.exe` added via `jproReleaseFiles`, see [Windows service](#windows-service). |
 | verbose | false | If set to true, the start arguments of the JPro server are printed to the console. |
 
 ### JPro-only dependencies with Gradle
@@ -345,7 +332,7 @@ For Gradle, properties are set inside of `jpro { ... }`.
 jpro {
   visible = true
   port = 8083
-  jproVersion = "2026.3.0"
+  jproVersion = "2026.5.0"
   openURLOnStartup = false
   openingPath = "/fullscreen/"
 
@@ -378,7 +365,7 @@ Note how for maven, the `version` is set directly under `<plugin>` while other p
           <JVMArg>arg1</JVMArg>
           <JVMArg>arg2</JVMArg>
       </JVMArgs>
-      <mainClassName>com.jpro.hellojpro.HelloJProFXML</mainClassName>
+      <mainClassName>one.jpro.hellojpro.HelloJPro</mainClassName>
       <openingPath>/</openingPath>
       
       <jproReleaseFiles>
@@ -406,7 +393,7 @@ The following properties can be set in the `jpro.conf` file:
 
 | Property                                  | Default value | Description |
 |-------------------------------------------| --- | --- |
-| jpro.preventSystemExit                    | true | Tells the JVM, to prevent calls to `java.lan.System.exit`. |
+| jpro.preventSystemExit                    | false | Prevents calls to `java.lang.System.exit`. Only available up to Java 23: it needs the Java SecurityManager, which Java 24 removed; on Java 18 to 23, start the JVM with `-Djava.security.manager=allow`. |
 | jpro.adminUsername                        | "" | The username, to access logs, passwords etc. |
 | jpro.adminPassword                        | "" | The password, to access logs, passwords etc. |
 | jpro.gcWorkaroundStage                    | true | Activated a workaround for a memory leak in JavaFX when closing a stage. |
@@ -421,25 +408,28 @@ The following properties can be set in the `jpro.conf` file:
 | jpro.logger.url                           | "" | Location of the new logging configuration accessed as a URL. |
 | jpro.onJVMStartup                         | null | A string to a class, which should be executed during the startup of the JVM. |
 | jpro.onFXStartup                          | null | A string to a class, which should be executed during the startup of the application, on the JavaFX Application Thread, after the server has started. |
-| jpro.onJVMShutdown                        | null | A string to a class, which should be executed during the shutdown of the JVM. |
-| jpro.forceShutdown                        | 5 | Grace period (in seconds) after JPro's shutdown sequence before a watchdog forcibly halts the JVM via `Runtime.halt(1)`. Increase if your `jpro.onJVMShutdown` callback or other shutdown hooks need longer. Set to `-1` to disable the watchdog. |
+| jpro.onJVMShutdown                        | null | A string to a class, which should be executed during the shutdown of the JVM. The open sessions are closed before, which calls their `Application.stop()`; the JavaFX Application Thread is still available. |
+| jpro.forceShutdown                        | 30 | Time (in seconds) the application gets to close, counted from the stop request. After that, JPro prints the running threads to stderr and halts the JVM. `-1` waits as long as the shutdown takes. |
 | jpro.addInstanceID                        | false | When true, all requests from the client, contain the current instance ID. |
 | jpro.linkUnownedWindowsToFirstInstance    | false | When true, all unowned windows are linked to the first instance. |
+| jpro.desktop | false | When true, runs the app in desktop mode: one user per JVM. Mainly for existing desktop apps. See Desktop mode. |
+| jpro.maxSessions | -1 | Maximum number of users one JVM serves. `-1` means no limit. |
 | jpro.websocketMaxFragmentSize             | 64kb | Max size of a single outbound WebSocket fragment. Larger messages are split into fragments and reassembled. |
 | [jpro.parent.pid](http://jpro.parent.pid) | null | The parent process id. When the parent process stops, the JPro server will also stop. |
 | jpro.shortcutSource                       | "browser" | Possible values: "server" or "browser". This choice determines whether the server's or browser's OS sets the shortcut key mapping. On Mac, it's usually cmd. |
-| jpro.liveCheck                            | "" | When calling `/status/alive` on the server, the main method of the defined class will be called. If it throws an exception, the server is considered not alive. |
+| jpro.liveCheck                            | "" | When calling `/jpro/status/alive` on the server, the main method of the defined class will be called. If it throws an exception, the server is considered not alive. |
 | jpro.debug.delayWS                        | 0 | Adds an artificial delay (in milliseconds) before sending WebSocket messages to the browser. Useful for simulating slow network conditions during development. `0` means no delay. |
 | jpro.serverAccessToken                    | "" | When set, all HTTP and WebSocket requests must include a matching `X-JPro-Server-Token` header or they are rejected with 403. Used by the loadbalancer to prevent direct access to JPro instances. Empty means no validation (standalone mode). |
 | jpro.security.allowedOrigins              | [] | The single cross-site allow-list (drives CORS, the WebSocket Origin check, and clickjacking's `frame-ancestors`). CSP-style source list: `[]` = same-origin only (default); `["*"]` = any origin; otherwise each entry is `"<scheme>://<host>[:<port>]"` for an exact origin or `"<scheme>://*.<host>[:<port>]"` for a subdomain wildcard. See "Cross-site security headers". |
 | jpro.security.contentSecurityPolicy.mode | "strict" | `"strict"` sends the resource CSP (`directives` + `extraSources`); `"off"` sends only `frame-ancestors`, so every form of external/inline loading works as before. |
 | jpro.security.contentSecurityPolicy.directives | (hardened default) | Resource half of the CSP, prepended to `frame-ancestors` in every mode. Overwrite to paste your own full policy. Used only when `mode = "strict"`. |
-| jpro.security.contentSecurityPolicy.extraSources | {} | Additive sources merged into `directives`, keyed by directive name (e.g. `{ "script-src" = ["https://www.googletagmanager.com"] }`) — allow a third-party script/beacon without restating the policy. A directive absent from the base is created, seeded from `default-src`. |
+| jpro.security.contentSecurityPolicy.extraSources | {} | Additive sources merged into `directives`, keyed by directive name (e.g. `{ "script-src" = ["https://www.googletagmanager.com"] }`). Use it to allow a third-party script/beacon without restating the policy. A directive absent from the base is created, seeded from `default-src`. |
 | jpro.upload.mode                          | "blacklist" | Controls which file types can be uploaded. Possible values: `whitelist` (only listed extensions allowed), `blacklist` (listed extensions blocked), `disabled` (all uploads rejected), `unrestricted` (no server-level filtering). |
 | jpro.upload.whitelist                     | [] | List of allowed file extensions when mode is `whitelist`. Each entry should start with `.` (e.g. `[".png", ".jpg", ".pdf"]`). |
 | jpro.upload.blacklist                     | [".exe", ".bat", ".sh", ...] | List of blocked file extensions when mode is `blacklist`. The default list blocks dangerous executable and script types. |
 | jpro.upload.maxFileSize                   | 2147483648 (2 GB) | Maximum upload file size in bytes. Set to `0` or a negative value to disable the limit. |
-| jpro.mirrorCSSToDOM                       | false | When true, JavaFX `styleClass` and `id` are mirrored to the DOM as `jpro-<class>` and `jpro-<id>`, making rendered nodes inspectable in browser dev tools. |
+| jpro.mirrorCSSToDOM                       | false | When true, JavaFX `styleClass` and `id` are mirrored to the DOM as CSS classes `jpro-<class>` and `jpro-id-<id>`, making rendered nodes inspectable in browser dev tools. |
+| jpro.client                               | {} | Client settings sent to the browser at connection start. Keys match the `<jpro-app>` tag attribute names (case-insensitive); attributes set on the tag win. Supported: `nativeScrolling`, `nativeZooming`, `scrollSpeedFactor`, `scrollPixelsPerNotch`, `userSelect`, `fxContextMenu`, `readonly`, `disableEffects`, `disableShadows`, `disableClip`, `disablePointerCapture`, `disableBlockFileDrop`, `disableVirtualKeyboard`, `setThemeColor`, `syncStageAttributes`, `rememberInstanceIDInCookie`, and the `print*` debug flags. |
 
 ### Upload Policy
 
@@ -464,7 +454,7 @@ jpro.upload {
 | `disabled` | All file uploads are rejected. |
 | `unrestricted` | No server-level filtering is applied. |
 
-The server-level policy is enforced **before** the per-app `supportedExtensions()` check. The effective allowed set is always the intersection of both — the server policy can only make things stricter, never weaker.
+The server-level policy is enforced **before** the per-app `supportedExtensions()` check. The effective allowed set is always the intersection of both: the server policy can only make things stricter, never weaker.
 
 Blocked uploads return HTTP 403 with a descriptive error message. Uploads exceeding `maxFileSize` return HTTP 413.
 
@@ -473,7 +463,7 @@ The default blacklist blocks the following extensions:
 
 ### Cross-site security headers
 
-The single `jpro.security.allowedOrigins` allow-list drives every cross-site response header JPro emits — CORS, the WebSocket Origin check, and clickjacking protection. One allow-list, three protections, no separate knobs.
+The single `jpro.security.allowedOrigins` allow-list drives every cross-site response header JPro emits: CORS, the WebSocket Origin check, and clickjacking protection. One allow-list, three protections, no separate knobs.
 
 ```hocon
 jpro.security {
@@ -483,9 +473,9 @@ jpro.security {
 
 #### Embedding policy
 
-- `[]` (default) — same-origin only. Cross-origin WS upgrades are refused.
-- `["*"]` — any origin; responds with `Access-Control-Allow-Origin: *`. Use only when you intentionally need wildcard cross-origin embedding.
-- Source list — each entry is either `"<scheme>://<host>[:<port>]"` (exact origin) or `"<scheme>://*.<host>[:<port>]"` (any subdomain). Matching is case-insensitive on scheme and host. On a match, the server echoes the Origin and adds `Vary: Origin`; on a miss, it refuses the WebSocket upgrade (HTTP 403). Invalid entries fail fast at startup.
+- `[]` (default): same-origin only. Cross-origin WS upgrades are refused.
+- `["*"]`: any origin; responds with `Access-Control-Allow-Origin: *`. Use only when you intentionally need wildcard cross-origin embedding.
+- Source list: each entry is either `"<scheme>://<host>[:<port>]"` (exact origin) or `"<scheme>://*.<host>[:<port>]"` (any subdomain). Matching is case-insensitive on scheme and host. On a match, the server echoes the Origin and adds `Vary: Origin`; on a miss, it refuses the WebSocket upgrade (HTTP 403). Invalid entries fail fast at startup.
 
 The grammar is the relevant subset of CSP source expressions, so the same list also drives `frame-ancestors` (below). `*` is only valid as the entire entry or as a leading subdomain wildcard (`*.host`); embedded wildcards (e.g. `foo.*.example`) are rejected.
 
@@ -503,7 +493,7 @@ JPro emits `Content-Security-Policy: frame-ancestors …` on every response, der
 
 Same-origin framing is always permitted, mirroring the WebSocket Origin behaviour.
 
-The loadbalancer's own admin pages (`/loadbalancer*`, `/jpro/api*`) sit outside this policy and are locked to `X-Frame-Options: DENY` / `frame-ancestors 'none'` — they have no legitimate embedding use case.
+The loadbalancer's own admin pages (`/jpro/loadbalancer*`, `/jpro/api*`) sit outside this policy and are locked to `X-Frame-Options: DENY` / `frame-ancestors 'none'`, as they have no legitimate embedding use case.
 
 #### Resource Content-Security-Policy
 
@@ -517,15 +507,15 @@ jpro.security.contentSecurityPolicy {
 }
 ```
 
-`script-src` keeps `'unsafe-eval'` (the client evaluates server-sent JS via `eval`) and `style-src` keeps `'unsafe-inline'` (CSS is mirrored to the DOM and pages carry inline `style="…"`). It deliberately omits `script-src 'unsafe-inline'` — JPro loads its client as an external script, not inline.
+`script-src` keeps `'unsafe-eval'` (the client evaluates server-sent JS via `eval`) and `style-src` keeps `'unsafe-inline'` (CSS is mirrored to the DOM and pages carry inline `style="…"`). It deliberately omits `script-src 'unsafe-inline'`, because JPro loads its client as an external script, not inline.
 
-**Turn it off** (send `frame-ancestors` only — every form of external/inline loading works as before):
+**Turn it off** (send `frame-ancestors` only; every form of external/inline loading works as before):
 
 ```hocon
 jpro.security.contentSecurityPolicy.mode = "off"
 ```
 
-**Allow extra sources** — analytics, a CDN, a tag manager, or inline `<script>` — without restating the policy. List each source under the directive it belongs to; entries merge into `directives`, and a directive absent from the base is created seeded from `default-src`:
+**Allow extra sources** (analytics, a CDN, a tag manager, or inline `<script>`) without restating the policy. List each source under the directive it belongs to; entries merge into `directives`, and a directive absent from the base is created seeded from `default-src`:
 
 ```hocon
 jpro.security.contentSecurityPolicy.extraSources {
@@ -535,18 +525,18 @@ jpro.security.contentSecurityPolicy.extraSources {
 }
 ```
 
-Quote each token — the `'…'` keywords and hashes contain literal single quotes. Inline `<script>` is blocked by default; a hash allows just one block, `'unsafe-inline'` allows all (if both are listed, browsers honour the hash).
+Quote each token: the `'…'` keywords and hashes contain literal single quotes. Inline `<script>` is blocked by default; a hash allows just one block, `'unsafe-inline'` allows all (if both are listed, browsers honour the hash).
 
-For full control, **overwrite `directives`** with your own policy. These directives govern JPro's own (same-origin) document and apply in every embedding mode — `allowedOrigins` only widens `frame-ancestors`/CORS.
+For full control, **overwrite `directives`** with your own policy. These directives govern JPro's own (same-origin) document and apply in every embedding mode; `allowedOrigins` only widens `frame-ancestors`/CORS.
 
 #### Other security headers
 
-Independently of the embedding policy, JPro and the loadbalancer emit a fixed set of hardening headers — no configuration needed:
+Independently of the embedding policy, JPro and the loadbalancer emit a fixed set of hardening headers, with no configuration needed:
 
-- `Referrer-Policy: strict-origin-when-cross-origin` — on every response.
-- `Strict-Transport-Security: max-age=31536000; includeSubDomains` — only when that process terminates TLS (the JPro server when it serves HTTPS directly, otherwise the loadbalancer).
-- `Cache-Control: no-store` — on admin and `/info` responses, so credentialed output is never cached.
-- `Server: JPro` — replaces the underlying Helidon version string to avoid disclosing it.
+- `Referrer-Policy: strict-origin-when-cross-origin`: on every response.
+- `Strict-Transport-Security: max-age=31536000; includeSubDomains`: only when that process terminates TLS (the JPro server when it serves HTTPS directly, otherwise the loadbalancer).
+- `Cache-Control: no-store`: on admin and `/jpro/info` responses, so credentialed output is never cached.
+- `Server: JPro`: replaces the underlying Helidon version string to avoid disclosing it.
 
 ### Declaring multiple runnable applications
 
@@ -561,15 +551,74 @@ jpro.applications {
 }
 ```
 
-By default, the `jproRun` or `jpro:run` command will run the app defined by the `mainClassName` set in your `build.gradle` or `pom.xml` respectively, as normal.
+By default, the `jproRun` or `jpro:run` command will run the main class set in your `build.gradle` or `pom.xml`, as normal.
 
 Specific applications can be accessed via URL, for example: "[https://localhost:8083/appname1](https://localhost:8083/appname1)" or "[https://localhost:8083/fullscreen/appname1](https://localhost:8083/fullscreen/appname1)"
 
 Declared apps can also be specified in the `<jpro-app>` tag in your index.html or when embedded into another webpage by using the tag like follows:
 
 ```html
-<jpro-app href="/app/appname1" />
+<jpro-app href="jpro/app/appname1" />
 ```
+
+## Desktop mode
+
+Desktop mode gets an existing desktop JavaFX app running in the browser quickly, without re-architecting
+it for multiple users or web features. Each user gets their own JVM, so the app can keep assuming it
+is the only user. Turn it on in `jpro.conf`:
+
+```
+jpro.desktop = true
+```
+
+Or in the build: `jpro { desktop = true }` in Gradle (`isDesktop = true` in the Kotlin DSL), or
+`<desktop>true</desktop>` in Maven.
+
+In desktop mode:
+
+* Each JVM serves one user (`jpro.maxSessions = 1`), and new windows without an owner belong to that user.
+* `WebAPI.getGlobalWebAPI()` returns that user's WebAPI, for code without access to a window or node.
+* `jproRun` and the release run behind the loadbalancer, which starts one JVM per user. Set
+  `useLoadbalancer = false` to turn this off.
+* Behind the loadbalancer, the JVM ends with its session. The app gets `jpro.forceShutdown` (30 s by default) to
+  close, so do cleanup such as a logout in `Application.stop()` and wait there until it is done; work left running in
+  other threads ends with the JVM.
+
+### Several browser tabs of one running app
+
+With `rememberInstanceIDInCookie="true"` on the `<jpro-app>` tag, new tabs and reloads join the
+running app instead of starting a new one. To turn this on for all tags without the attribute, set
+`jpro.client.rememberInstanceIDInCookie = true` in `jpro.conf`. `WebAPI.addViewOpenedListener(...)` is called on the
+JavaFX thread when a new tab joins, with that tab's URL. This lets the running app react to links
+opened in a new tab, for example opening the report from `https://myapp.example/?open=report-42`.
+`WebAPI.getViews()` lists the open tabs.
+
+```java
+// in Application.start(Stage stage)
+WebAPI webAPI = WebAPI.getWebAPI(stage);
+webAPI.addViewOpenedListener(view -> {
+    String report = view.getURLQueryParams().get("open");
+    if (report != null) {
+        openReport(report);
+    }
+});
+```
+
+`view.js()` runs JavaScript in that tab only, while `webAPI.js()` runs it in all tabs of the app. A result asked from
+all tabs is the answer of the tab that responds first. For example, to remove a parameter from the address bar of the
+tab that was just opened:
+
+```java
+webAPI.addViewOpenedListener(view -> {
+    view.js().execute("history.replaceState(null, '', location.pathname);");
+});
+```
+
+### File dialogs and links
+
+`FileChooser`, `Desktop.browse` and `HostServices.showDocument` open in the browser, as described
+under File chooser. In desktop mode they also work outside a user event, for example after a
+network call.
 
 ## HTTP routes & resources
 
@@ -630,6 +679,31 @@ public class StartServer {
 }
 ```
 
+#### Streaming request and response bodies
+
+Use streaming for large or generated bodies, so they don't have to fit into memory.
+
+Use `Response.ofStream` for existing data, and `Response.ofWriter` for data you generate while sending it. Call `flush()` to send what was written so far, for example for Server-Sent Events:
+
+```java
+ServerAPI.getServerAPI().addRequestHandler(request -> {
+    if (request.getPath().equals("/video")) {
+        return Response.ofStream(getClass().getResourceAsStream("/video.mp4"), "video/mp4");
+    }
+    if (request.getPath().equals("/events")) {
+        return Response.ofWriter(out -> {
+            out.write("data: hello\n\n".getBytes());
+            out.flush();
+        }, "text/event-stream");
+    }
+    return Response.empty();
+});
+```
+
+The writer runs after the handler has returned, on the request thread and not on the JavaFX thread. It does not run for `HEAD` requests. If it throws, the connection is aborted, so the client doesn't mistake a partial body for a complete one. A client that disconnects is only noticed on a later write or flush, so a writer that waits for events should write a heartbeat regularly. Set `Content-Length` in the response headers if the size is known; otherwise the response is sent chunked.
+
+To read a request body without buffering it, use `request.getBodyStream()`. The stream can only be taken once, so a handler that takes it must return a non-empty response. Read `getBody()` or `getBodyStream()` before the handler returns.
+
 Custom HTTP handlers can also be combined with the JPro load balancer to direct specific requests to specific JVMs. To do this, you first need to retrieve the instance ID:
 
 ```jsx
@@ -678,6 +752,8 @@ Only values that change the virtual keyboard have an effect. Other values will n
 This documentation describes the structure for configuring the close instance strategies JPro should use under different circumstances, which can be set in the `jpro.conf` file.
 
 The ideal configuration for your app will depend on how long you want sessions to persist for each user or browser tab. This may look very different for an internal back office tool with one instance per user versus a website with many visitors who may frequently open and close multiple tabs.
+
+Independent of the strategy, an instance is closed when the application closes or hides its main stage and has no other window open (like an application exit on the desktop; windows opened with `WebAPI.openStageAsTab` or `openStageAsPopup` count as open), or when `Application.start()` throws. The page then shows a message; after a closed main stage, a click starts a new instance. `WebAPI.closeInstance()` closes the instance too, and the page connects to a new one right away.
 
 ### Configuration Structure
 
@@ -728,23 +804,23 @@ JPro servers provide a variety of utilities that can be useful for debugging or 
 
 | URL | Content |
 | --- | --- |
-| /status | Returns a page with some statistics about the running server. |
-| /status/alive | Asks the running server whether it's alive and ok., When the javafx-thread is not being blocked and running normally, the server responds with the word "alive". |
-| /info/log/console.log | Returns a log-file with all the console-output of the application. The logging of the console-output can be deactivated in the `jpro.conf`. |
-| /info/log/info.log | Returns a log-file with all the info-logs in the jpro-server. |
-| /info/log/warning.log | Returns a log-file with all the warning-logs in the jpro-server. |
-| /info/log/error.log | Returns a log-file with all the error-logs in the jpro-server. |
-| /info/log/activity.log | Returns a log-file with all the activity-logs in the jpro-server. |
-| /info/all.zip | Returns all files in the log-folder as a zip-file. |
-| /info/fxstack | Returns the whole stack-trace of the javafx-thread. Useful for debugging blocked javafx-threads. |
-| /info/minmemory | Returns the memory-usage of the jvm, after running the garbage-collector. |
-| /test/ | Creates a simple test-page, which opens the provided application. Only available when `jpro.mode = dev` (set automatically by the Gradle/Maven plugins during local runs); hidden in production builds. |
-| /test/fullscreen/ | Same as `/test/` but in fullscreen. Only available when `jpro.mode = dev`. |
-| /test/scrolling/ | Same as `/test/` but natively scrollable. Only available when `jpro.mode = dev`. |
-| /info/heapdumps/heapdump.hprof | Downloads the heapdump of the server. Useful for finding memory-leaks with tools like [VisualVM](https://visualvm.github.io/) |
+| /jpro/status | Returns a page with some statistics about the running server. |
+| /jpro/status/alive | Asks the running server whether it's alive and ok., When the javafx-thread is not being blocked and running normally, the server responds with the word "alive". |
+| /jpro/info/log/console.log | Returns a log-file with all the console-output of the application. The logging of the console-output can be deactivated in the `jpro.conf`. |
+| /jpro/info/log/info.log | Returns a log-file with all the info-logs in the jpro-server. |
+| /jpro/info/log/warning.log | Returns a log-file with all the warning-logs in the jpro-server. |
+| /jpro/info/log/error.log | Returns a log-file with all the error-logs in the jpro-server. |
+| /jpro/info/log/activity.log | Returns a log-file with all the activity-logs in the jpro-server. |
+| /jpro/info/log/all.zip | Returns all files in the log-folder as a zip-file. |
+| /jpro/info/fxstack | Returns the whole stack-trace of the javafx-thread. Useful for debugging blocked javafx-threads. |
+| /jpro/info/minmemory | Returns the memory-usage of the jvm, after running the garbage-collector. |
+| /jpro/test/ | Creates a simple test-page, which opens the provided application. Only available when `jpro.mode = dev` (set automatically by the Gradle/Maven plugins during local runs); hidden in production builds. |
+| /jpro/test/fullscreen/ | Same as `/jpro/test/` but in fullscreen. Only available when `jpro.mode = dev`. |
+| /jpro/test/scrolling/ | Same as `/jpro/test/` but natively scrollable. Only available when `jpro.mode = dev`. |
+| /jpro/info/heapdumps/heapdump.hprof | Downloads the heapdump of the server. Useful for finding memory-leaks with tools like [VisualVM](https://visualvm.github.io/) |
 | /jpro/api/instances | A list of all currently open instances. |
 
-For example, the `/status` route might return the following information:
+For example, the `/jpro/status` route might return the following information:
 
 ```json
 {
@@ -868,16 +944,20 @@ The following table describes each parameter:
 ### Potential issues
 
 - Wait-, sleep-, and showAndWait commands in the JavaFX thread stop your app from being accessible. Dialogue boxes are a common culprit here.
-- JPro requires a JRE without JavaFX. This is the standard since Java11. Most JDK Vendors, which bundle JavaFX, also provide a version without JavaFX.
+- JDKs which bundle JavaFX (e.g. Zulu FX, Liberica Full) hide the JavaFX of JPro. `jproRun`/`jproStart` and `jpro:run`/`jpro:start`
+  add `--limit-modules` with all other modules of the JDK, unless `useModuleSystem` or `useLoadbalancer` is set. For releases and
+  `useLoadbalancer`, set it yourself from the JDK the server runs on, e.g. in bash before starting it:
+  `export JDK_JAVA_OPTIONS="--limit-modules=$(java --list-modules | sed 's/@.*//' | grep -vE '^(javafx|jfx)\.' | paste -sd, -)"`.
+  `--limit-modules` disables class data sharing (CDS), so the JVM starts a bit slower. With `useModuleSystem`, use a JDK without JavaFX.
 - Be careful with **static variables**, as they can be shared between multiple instances on a single JVM. This may impact your instance management & how you approach horizontal scaling.
 
 ### Working with stages
 
-JavaFX **Stages** can be opened with the [WebAPI](/api/2026.3.0/jpro.webapi/com/jpro/webapi/WebAPI.html)'s `openStageAsPopup(Stage stage)` and `openStageAsTab(Stage stage)` methods. An alternative is to create new windows or dialogues using a StackPane at the root of your application.
+JavaFX **Stages** can be opened with the [WebAPI](/api/2026.5.0/jpro.webapi/com/jpro/webapi/WebAPI.html)'s `openStageAsPopup(Stage stage)` and `openStageAsTab(Stage stage)` methods. An alternative is to create new windows or dialogues using a StackPane at the root of your application.
 
 We have an example of implementing JPro-ready popups in this [sample-project](https://github.com/JPro-one/JPro-Samples/tree/master/popups).
 
-By default, the stage passed to `Application.start(Stage)` is the root that JPro renders in the browser. You can switch to a different stage at runtime — for example, from a preloader stage to the main application stage — with `WebAPI.setMainStage(Stage)`. The new stage becomes the root of scene-graph serialization and may be called multiple times.
+By default, the stage passed to `Application.start(Stage)` is the root that JPro renders in the browser. You can switch to a different stage at runtime (for example, from a preloader stage to the main application stage) with `WebAPI.setMainStage(Stage)`. The new stage becomes the root of scene-graph serialization and may be called multiple times.
 
 ### Performance tips
 
@@ -891,18 +971,25 @@ To help minimize the load on your servers, you can optimize your apps by trying 
 
 ### Features with limited support
 
-> JavaFX 3D support is currently in open beta.
->
+- JavaFX 3D (open beta, `jpro.beta.enable3D = true`): a `SubScene` with a `PerspectiveCamera` or
+  `ParallelCamera`, `Box`, `Sphere`, `Cylinder` and `MeshView`, `PhongMaterial` with its colors and
+  maps, ambient, point, spot and directional lights, and `ImageView`s or filled 2D shapes inside the
+  scene are rendered with WebGL. Known limits: `PointLight.maxRange`, attenuation, light scopes and
+  `SpotLight.falloff` are ignored; strokes, gradient fills, `Text` and controls inside a 3D scene
+  are not drawn; `ArcTo` path segments are drawn as straight lines and the path fill rule is
+  ignored; a `SubScene` needs its depth buffer for 3D shapes and only a colour fill; inside faces
+  under `CullFace.FRONT` are lit as if facing the light; translucent shapes may blend in a different
+  order than in JavaFX; and a scaled parent scales the SubScene around its top-left corner.
 - The WebView class is very limited with JPro. To avoid issues, it can be replaced with `com.jpro.webapi.HTMLView`, as shown in [this sample](https://github.com/JPro-one/JPro-Samples/tree/master/html-jpro).
 - MediaPlayer can be implemented using the [JPro Media](https://github.com/JPro-one/jpro-platform/tree/main/jpro-media) module.
-- FileChooser can be made to work on the web with the [JPro File](https://github.com/JPro-one/jpro-platform/tree/main/jpro-file) module.
+- FileChooser works in the browser. For drag and drop and upload progress, use the [JPro File](https://github.com/JPro-one/jpro-platform/tree/main/jpro-file) module. See File chooser.
+- Effects: all standard effects except `DisplacementMap` are rendered. They are simulated with browser filters rather than JavaFX's shaders, so results are close but not guaranteed pixel-perfect. Known limits: `Reflection` is unavailable in Firefox, `Reflection` and `PerspectiveTransform` don't apply to nodes rendered as SVG (e.g. `Text` with a gradient fill), and `MotionBlur` at non-axis angles is limited to radius 7.
 
 ### Unsupported JavaFX features
 
 - SwingNode
 - Clipboard
-- The following effect classes may not work as intended:
-  `Blend`, `Bloom`, `BoxBlur`, `ColorInput`, `DisplacementMap`, `Glow`, `ImageInput`, `Lighting`, `MotionBlur`, `PerspectiveTransform`, `Reflection`
+- The `DisplacementMap` effect
 - [Dialog](https://openjfx.io/javadoc/21/javafx.controls/javafx/scene/control/Dialog.html), due to potential issues with blocking the JavaFX thread.
 
 # Web Integration
@@ -924,14 +1011,14 @@ As an example, let's look at the `index.html` file from the HelloJPro project:
 <head>    
 	<title>jpro Application: Hello JPro</title>
 	<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
-	<link rel="stylesheet" type="text/css" href="/jpro/css/jpro-fullscreen.css">    
-	<link rel="stylesheet" type="text/css" href="/jpro/css/jpro.css">    
+	<link rel="stylesheet" type="text/css" href="${JPRO_ROOT}/jpro/css/jpro-fullscreen.css">    
+	<link rel="stylesheet" type="text/css" href="${JPRO_ROOT}/jpro/css/jpro.css">    
 
-	<script src="/jpro/js/jpro.js" type="text/javascript"></script>
+	<script src="${JPRO_ROOT}/jpro/js/jpro.js" type="text/javascript"></script>
 </head>
 
 <body>
-	<jpro-app href="/app/hellojpro" fullscreen="true"></jpro-app>
+	<jpro-app href="jpro/app/default" fullscreen="true"></jpro-app>
 </body>
 
 </html>
@@ -940,7 +1027,7 @@ As an example, let's look at the `index.html` file from the HelloJPro project:
 There are two key elements to look at:
 
 - The `jpro.js` script in the `<head>` is what loads JPro and starts your app on the page.
-- The `<jpro-app>` tag in the `<body>` tells JPro which app to start, and where to place it in the DOM. JPro will automatically start the app specified in your `jpro.conf` file that matches the name in the tag's  `href` property.
+- The `<jpro-app>` tag in the `<body>` tells JPro which app to start, and where to place it in the DOM. `jpro/app/default` starts the main class set in your `build.gradle` or `pom.xml`. Any other name in the tag's `href` property starts the app with that name in your `jpro.conf` file.
 
 We also see some additional tags in the `<head>`, let's break them down:
 
@@ -952,14 +1039,13 @@ We also see some additional tags in the `<head>`, let's break them down:
 
 ### Specifying the app name in jpro.conf
 
-In order to start the app specified in your `index.html`, the name specified in the `<jpro-app>` tag must be defined in your `jpro.conf` file. It should point to the class that you want JPro to launch.
+To start an app other than `default` from your `index.html`, the name specified in the `<jpro-app>` tag must be defined in your `jpro.conf` file. It should point to the class that you want JPro to launch.
 
-Continuing our example, the `jpro.conf` of the HelloJPro project includes the following:
+For example, `<jpro-app href="jpro/app/hellojpro">` needs the following in `jpro.conf`:
 
 ```
 jpro.applications {
-    //jpro apps
-    "hellojpro" = com.jpro.hellojpro.HelloJProFXML
+    "hellojpro" = one.jpro.hellojpro.HelloJPro
 }
 ```
 
@@ -974,8 +1060,8 @@ To do so, your app must be running on a JPro server & publicly available via URL
 First, the `jpro.js` script and `jpro.css` styling must be loaded from the server that is serving your JPro application. You can do this by adding the following to the HTML `<head>`:
 
 ```html
-<link rel="stylesheet" type="text/css" href="/jpro/css/jpro.css">
-<script src="/jpro/js/jpro.js" type="text/javascript"></script>
+<link rel="stylesheet" type="text/css" href="https://your-jpro-server/jpro/css/jpro.css">
+<script src="https://your-jpro-server/jpro/js/jpro.js" type="text/javascript"></script>
 ```
 
 Second, add your JPro app to the HTML body where you wish to embed it. For example:
@@ -985,7 +1071,7 @@ Second, add your JPro app to the HTML body where you wish to embed it. For examp
 	<h1>My JavaFX app in a website card</h1>
 	<div class="Card">
 		<!-- Your JPro will be loaded inside this div -->
-		<jpro-app loader="none" href="/app/default" loader="false" />
+		<jpro-app loader="none" href="https://your-jpro-server/jpro/app/default" loader="false" />
 	</div>
 </body>
 ```
@@ -996,7 +1082,7 @@ The following attributes can be added to the HTML tag in order to customize how 
 
 | Attribute name | Default value | Description |
 | --- | --- | --- |
-| href |  | The URL of the application to be started. It is either the URL of the App's websocket connection `wss://yourServer.com/app/myAppName`, or it's the relative URL `/app/myAppName`. |
+| href |  | The URL of the application to be started. It is either a full URL such as `https://yourServer.com/jpro/app/myAppName` (to embed from another origin), or a URL relative to the JPro server root, `jpro/app/myAppName`. |
 | fullscreen | "false" | When true, the JPro app is resized to the entire page. It also **sets autofocus** to true. |
 | loader |  | Defines whether or not to activate the loading animation for this JPro-app. Valid values are: `"default"` `"none"` |
 | loaderURL |  | Defines a gif file which can be used to replace the standard loader. |
@@ -1007,14 +1093,16 @@ The following attributes can be added to the HTML tag in order to customize how 
 | disablePointerCapture | "false" | Disables the usage of pointer capture to get the mouse events. This is useful for debugging. |
 | disableVirtualKeyboard | "false" | Disables the virtual keyboard on mobile devices. |
 | autofocusEnabled | "false" | When true, the JPro-tag gets focused when the page is opened. This is useful for text-input, for example to enable the TextInput for a login-mask. |
-| nativescrolling | "false" | When true, the scroll events are managed by html. Otherwise they are managed by the JPro app. |
+| nativescrolling | "false" | When true, the scroll events are managed by html. Otherwise they are managed by the JPro app. To hide horizontal overflow on such a page, use `overflow-x: clip` on `<html>` and `<body>`, not `overflow-x: hidden`, which breaks `position: sticky`. |
 | nativezooming | "false" | When true, the zoom events are managed by html. Otherwise they are managed by the JPro app. |
+| scrollSpeedFactor | "1.0" | Scales the strength of scroll events delivered to the JPro app. |
+| scrollPixelsPerNotch | "auto" | How many scroll-pixels one mouse-wheel notch represents, reported through `ScrollEvent.getMultiplierX/Y`. `"auto"` uses 100 for pixel-based wheel events. |
 | userSelect | "false" | When true, the text selection is managed by html. Otherwise it is managed by the JPro app. |
 | scale | "false" | When true, the JPro app's scene is scaled to fit the html container. It works similar to `background-size: cover`in html. |
 | stretch | "false" | When true, the JPro app's scene is stretched to fit the html container. |
-| fxwidth | "false" | **Deprecated** — use `prefwidth="auto"`. When true, the width of the JPro-tag is managed by the JPro app. Otherwise the width is managed by html. |
-| fxheight | "false" | **Deprecated** — use `prefheight="auto"`. When true, the height of the JPro-tag is managed by the JPro app. Otherwise the height is managed by html. |
-| prefwidth | (unset) | Preferred scene width. Accepts a pixel number (e.g. `"400"`), `"auto"` (JPro app decides — same as legacy `fxwidth="true"`), or `"viewport"` (track `window.innerWidth`, re-sent on browser resize). Unset = use the jpro-tag's measured width. Supersedes `fxwidth`. |
+| fxwidth | "false" | **Deprecated**, use `prefwidth="auto"`. When true, the width of the JPro-tag is managed by the JPro app. Otherwise the width is managed by html. |
+| fxheight | "false" | **Deprecated**, use `prefheight="auto"`. When true, the height of the JPro-tag is managed by the JPro app. Otherwise the height is managed by html. |
+| prefwidth | (unset) | Preferred scene width. Accepts a pixel number (e.g. `"400"`), `"auto"` (JPro app decides, same as legacy `fxwidth="true"`), or `"viewport"` (track `window.innerWidth`, re-sent on browser resize). Unset = use the jpro-tag's measured width. Supersedes `fxwidth`. |
 | prefheight | (unset) | Same semantics as `prefwidth` but for height. Supersedes `fxheight`. |
 | minwidth | "0" | Minimum scene width in pixels. The scene is bumped to at least this width even when the jpro-tag element is smaller. Pass the literal keyword `viewport` to track `window.innerWidth` (re-sent on resize). `0` = no minimum. |
 | minheight | "0" | Minimum scene height in pixels. Same semantics as `minwidth`. Use `minheight="viewport"` for a full-viewport embed. |
@@ -1026,9 +1114,9 @@ The following attributes can be added to the HTML tag in order to customize how 
 | syncStageAttributes | "true" | When set to true, the stage title and icons attributes are synchronized between the JPro app and the browser. |
 | image-render-quality | "" | It's value is forwarded to the image elements of JPro. Possibles values are for example `smooth` and `pixelated`. |
 
-#### Reacting to root pref-size changes — `WebAPI.layoutRoot(scene)`
+#### Reacting to root pref-size changes with `WebAPI.layoutRoot(scene)`
 
-JPro does **not** automatically resize the scene when the root's preferred size changes. If your app uses `prefheight="auto"`, `minheight="viewport"`, or content that grows/shrinks over time, call `WebAPI.layoutRoot(scene)` from the root's `layoutChildren()` override — the pattern jpro-platform's `RouteNode` uses:
+JPro does **not** automatically resize the scene when the root's preferred size changes. If your app uses `prefheight="auto"`, `minheight="viewport"`, or content that grows/shrinks over time, call `WebAPI.layoutRoot(scene)` from the root's `layoutChildren()` override. This is the pattern jpro-platform's `RouteNode` uses:
 
 ```java
 @Override
@@ -1050,7 +1138,7 @@ For example, the WebAPI allows you to:
 - Get information about your current session, language, cookies, URL, etc.
 - Communicate bi-directionally between client-side Javascript and server-based java code.
 
-For details about the API itself, please reference the [WebAPI-documentation](/api/2026.3.0/jpro.webapi/com/jpro/webapi/WebAPI.html).
+For details about the API itself, please reference the [WebAPI-documentation](/api/2026.5.0/jpro.webapi/com/jpro/webapi/WebAPI.html).
 
 ### Using the WebAPI with JPro
 
@@ -1069,7 +1157,7 @@ The WebAPI can be imported as a jar without requiring JPro.
 ```jsx
 dependencies {
     ...
-    implementation "one.jpro:jpro-webapi:2026.3.0"
+    implementation "one.jpro:jpro-webapi:2026.5.0"
     ...
 }
 ```
@@ -1091,7 +1179,59 @@ dependencies {
 
 ### Downloading the WebAPI Jar
 
-If you need access to the WebAPI without Maven or Gradle, it can be downloaded from our [repository](https://sandec.jfrog.io/ui/native/repo/com/sandec/jpro/jpro-webapi/). Here is the [download link](https://sandec.jfrog.io/artifactory/repo/com/sandec/jpro/jpro-webapi/2026.3.0/jpro-webapi-2026.3.0.jar) for the latest version.
+If you need access to the WebAPI without Maven or Gradle, it can be downloaded from our [repository](https://sandec.jfrog.io/ui/native/repo/com/sandec/jpro/jpro-webapi/). Here is the [download link](https://sandec.jfrog.io/artifactory/repo/com/sandec/jpro/jpro-webapi/2026.5.0/jpro-webapi-2026.5.0.jar) for the latest version.
+
+## File chooser
+
+JavaFX apps use `FileChooser` to let the user open and save files. In JPro, these dialogs are shown
+in the user's browser, so apps written for the desktop work without code changes:
+
+* **Open** (`showOpenDialog`, `showOpenMultipleDialog`): the browser shows an upload dialog. The
+  call waits until the file is uploaded to the server, then returns it as a `File` with the original
+  name and content. Extension filters apply.
+* **Save** (`showSaveDialog`): returns a temporary `File` on the server right away. Once your app has
+  written and closed it, the browser downloads it to the user's computer. Writing it again downloads
+  it again.
+
+Links opened with `Desktop.browse` or `HostServices.showDocument` open in a new browser tab.
+
+### Default compatibility
+
+One JVM can serve many users at once, so JPro needs to know which user's browser shows the
+dialog. It uses:
+
+* the owner window passed to the dialog, for example `fileChooser.showOpenDialog(stage)`, or
+* the user event being handled, for example a button click.
+
+`Desktop.browse` and `HostServices.showDocument` take no window, so call them from an event handler.
+A call with neither, for example with a `null` owner after a network call, throws an
+`UnsupportedOperationException`.
+
+### In desktop mode
+
+In desktop mode each JVM serves only one user, so the calls always go to that user's browser, even
+without an owner window or outside an event handler. See Desktop mode.
+
+### Drag and drop and upload progress with JPro File
+
+JPro File is an optional, open-source library from JPro Platform. Add `one.jpro.platform:jpro-file`
+as a dependency and use its `FileOpenPicker`, `FileSavePicker` and `FileDropper` instead of
+`FileChooser`. The same code works on the desktop and in the browser, and adds:
+
+* Dropping files onto any part of your UI.
+* Upload progress and cancelling.
+* No blocking: your code receives the files in a callback.
+
+See the [JPro File documentation](https://github.com/JPro-one/JPro-Platform/tree/main/jpro-file).
+
+### Requirements
+
+JPro handles these calls with a Java agent. The JPro Gradle and Maven plugins and the release start
+scripts add it for you. If you start the server with your own launcher, pass
+`-javaagent:<path to the jpro-boot jar>`. A custom runtime built with jlink needs the modules
+`java.instrument` and `jdk.unsupported`.
+
+`DirectoryChooser` is not supported.
 
 # Deployment
 
@@ -1127,6 +1267,30 @@ From your terminal, create a release ZIP containing your application. You can th
 ### `3` Run JPro
 
 In the unzipped folder you can find a start-script: `bin/start.sh`. Run this to start your JPro server.
+
+## Software Bill of Materials (SBOM)
+
+Every JPro release ships a [CycloneDX](https://cyclonedx.org/) 1.6 SBOM, in JSON and XML, as classifier
+artifacts of the `one.jpro:jpro` POM:
+
+| Format | Coordinates | Download |
+|--------|-------------|----------|
+| JSON | `one.jpro:jpro:2026.5.0:cyclonedx-bom@json` | [jpro-2026.5.0-cyclonedx-bom.json](https://sandec.jfrog.io/artifactory/repo/one/jpro/jpro/2026.5.0/jpro-2026.5.0-cyclonedx-bom.json) |
+| XML | `one.jpro:jpro:2026.5.0:cyclonedx-bom@xml` | [jpro-2026.5.0-cyclonedx-bom.xml](https://sandec.jfrog.io/artifactory/repo/one/jpro/jpro/2026.5.0/jpro-2026.5.0-cyclonedx-bom.xml) |
+
+One document covers everything JPro delivers:
+
+- All JPro modules and their runtime dependencies, including the JPro Loadbalancer.
+- The JavaScript libraries bundled into the JPro jars (for example three.js).
+- The JPro JavaFX forks (`org.openjfx:javafx-*:<version>-jpro[+<n>]`) of every supported JavaFX version.
+  An application runs against exactly one of them, so findings for the other versions do not apply to you.
+
+Not covered: your application's own dependencies, and the Gradle/Maven plugins (build-time only).
+Generate the SBOM of your application with the usual tooling
+([cyclonedx-gradle-plugin](https://github.com/CycloneDX/cyclonedx-gradle-plugin),
+[cyclonedx-maven-plugin](https://github.com/CycloneDX/cyclonedx-maven-plugin)); it lists the JPro modules as
+ordinary dependencies, so both SBOMs can be tracked side by side in a tool such as
+[Dependency-Track](https://dependencytrack.org/).
 
 ## Docker templates
 
@@ -1246,6 +1410,37 @@ server {
 
 You can verify your configuration using the `sudo nginx -t` command from your terminal.
 
+### Mounting JPro under a path prefix
+
+JPro can also be served under a path prefix (e.g. `https://yourdomain.com/myapp/`) instead of
+the domain root — no JPro configuration is needed, the proxy just strips the prefix:
+
+```jsx
+ location /myapp/ {
+   proxy_pass http://jpro/;
+ }
+```
+
+The trailing slashes matter: they make nginx strip `/myapp` before forwarding, and redirect
+`/myapp` to `/myapp/`.
+
+For this to work, any custom HTML template must reference JPro's files through the
+`${JPRO_ROOT}` placeholder instead of root-absolute URLs, and use a relative `href`
+on the `<jpro-app>` tag. JPro replaces `${JPRO_ROOT}` per request with the relative path
+to the server root, so the same template works at any path depth:
+
+```html
+<link rel="stylesheet" type="text/css" href="${JPRO_ROOT}/jpro/css/jpro.css">
+<script src="${JPRO_ROOT}/jpro/js/jpro.js" type="text/javascript"></script>
+...
+<jpro-app href="jpro/app/myApp" fullscreen="true"></jpro-app>
+```
+
+URLs the application itself puts into the page (links, `WebAPI.openURL`, the routing
+module) are not rewritten by JPro. Use `WebAPI.getBasePath()` (e.g. `/myapp`) for
+root-relative URLs, or `WebAPI.getServerRootURL()` (e.g. `https://yourdomain.com/myapp`)
+for absolute ones.
+
 ### SSL certificates & guides
 
 You can get free guides & SSL certificates from [Let's encrypt / Certbot](https://certbot.eff.org/).
@@ -1305,7 +1500,7 @@ value. This provides you with a server landscape, which dynamically up and down 
 still respects an overall system size limit.
 
 You can configure the ***maximum number of sessions to be accepted per JPro Server*** by setting the property
-`one.jpro.loadbalancer.sessionsPerServer` inside the file named `application.properties` to your required value.
+`one.jpro.loadbalancer.instancesPerServer` inside the file named `application.properties` to your required value.
 This sets the rule for when additional JPro Servers should be available.
 
 ### Prerequisites
@@ -1335,11 +1530,32 @@ one.jpro.loadbalancer.externalServer4=http://server4.example.com:9104
 ...
 ```
 
+### Nested loadbalancers
+
+A loadbalancer can use other loadbalancers as its external servers, for example one fronting
+loadbalancer in front of one loadbalancer per machine. The fronting loadbalancer needs no zip.
+Configure it with:
+
+```
+one.jpro.loadbalancer.localServerCount=0
+# The nested loadbalancers limit their sessions themselves
+one.jpro.loadbalancer.instancesPerServer=-1
+# Must match one.jpro.loadbalancer.apiKey of the nested loadbalancers
+one.jpro.loadbalancer.jproServerApiKey=<secret>
+one.jpro.loadbalancer.externalServer1=http://machine1.example.com:8080
+one.jpro.loadbalancer.externalServer2=http://machine2.example.com:8080
+```
+
+Each nested loadbalancer runs its own local servers with its own `localServerCount`,
+`instancesPerServer` and `warmedUpServers`, and sets `one.jpro.loadbalancer.apiKey=<secret>`.
+When a nested loadbalancer stops, the sessions on the others keep running and new sessions go to the
+remaining ones.
+
 ### Running your app with the loadbalancer
 
-1. Create a new folder F and download the [JPro Loadbalancer](https://sandec.jfrog.io/artifactory/repo/one/jpro/jpro-loadbalancer/2026.3.0/jpro-loadbalancer-2026.3.0.jar) into it:
+1. Create a new folder F and download the [JPro Loadbalancer](https://sandec.jfrog.io/artifactory/repo/one/jpro/jpro-loadbalancer/2026.5.0/jpro-loadbalancer-2026.5.0.jar) into it:
     ```shell
-    curl -LO https://sandec.jfrog.io/artifactory/repo/one/jpro/jpro-loadbalancer/2026.3.0/jpro-loadbalancer-2026.3.0.jar
+    curl -LO https://sandec.jfrog.io/artifactory/repo/one/jpro/jpro-loadbalancer/2026.5.0/jpro-loadbalancer-2026.5.0.jar
     ```
 2. Create, or download from a template, a file named `application.properties` in the folder F. This file will be used to configure the JPro Loadbalancer.
 3. Put the zip file created by the [JPro Release command](https://www.jpro.one/docs/current/2.1/JPRO_COMMANDS) into the folder F.
@@ -1355,7 +1571,7 @@ With the JPro Loadbalancer you have the choice to set the ***maximum sessions to
 
 Many apps, especially those initially built without web scaling in mind, may require this.
 
-You can set this with the property `one.jpro.loadbalancer.sessionsPerServer = 1` in the [`application.properties`](http://application.properties) file.
+You can set this with the property `one.jpro.loadbalancer.instancesPerServer = 1` in the [`application.properties`](http://application.properties) file.
 
 ## Configuration
 
@@ -1365,9 +1581,8 @@ The file `application.properties` might look like the following:
 
 ```
 server.port=8080
-one.jpro.loadbalancer.startPort=8100
 one.jpro.loadbalancer.localServerCount=4
-one.jpro.loadbalancer.sessionsPerServer=1
+one.jpro.loadbalancer.instancesPerServer=1
 one.jpro.loadbalancer.warmedUpServers=1
 one.jpro.loadbalancer.vmArguments=-Xmx500m
 ```
@@ -1378,6 +1593,34 @@ Use the following command to start the JPro Loadbalancer with the custom `applic
 java -Dspring.config.location=file:/path/to/your/custom/application.properties -jar jpro-loadbalancer.jar
 ```
 
+### Configuring via jpro.conf
+
+Instead of `application.properties`, the loadbalancer can be configured with a `jpro.loadbalancer` block in `jpro.conf`, the same file and language the JPro server uses. It is read from two places (higher first):
+
+1. A `jpro.conf` file next to the loadbalancer jar (working directory), for machine-specific overrides.
+2. The `jpro.conf` at the root of the app release zip. `jproRelease` / `mvn jpro:release` copies the application's `jpro.conf` there automatically, so the loadbalancer can be configured inside the app project.
+
+System properties and `application.properties` take precedence over both. Keys match the property names below without the `one.jpro.loadbalancer` prefix; additionally `port` sets the loadbalancer port. Any Spring Boot property (SSL, logging, ...) can be set through the `spring` sub-block, using its regular Spring name:
+
+```hocon
+jpro.loadbalancer {
+  port = 8080
+  localServerCount = 4
+  instancesPerServer = 1
+  spring {
+    server.ssl.key-store = "keystore.p12"
+    server.ssl.key-store-password = "secret"
+    logging.level.root = INFO
+  }
+}
+```
+
+#### Where the `jpro.loadbalancer` block is read from
+
+When the loadbalancer ships inside the app release (`useLoadbalancer`), `jproRelease` / `mvn jpro:release` copies the `jpro.loadbalancer` block from **the application module's own `jpro.conf`** to the release root. The loadbalancer topology is treated as a deployment concern, so, unlike the rest of the app's config, it is **not** merged from dependencies: a library on the classpath cannot contribute or change `jpro.loadbalancer` settings.
+
+To restore the classpath-wide merge (every `jpro.conf` on the classpath merged, with the app module winning on conflicts), set `jpro.loadbalancer.mergeDependencies = true`. This flag is always read from the application module's own `jpro.conf`; a dependency cannot enable the merge on its own.
+
 ### Available Properties
 
 The following parameters can be set in the `application.properties` file:
@@ -1386,11 +1629,11 @@ The following parameters can be set in the `application.properties` file:
 | --- | --- | --- |
 | server.port | 8080 | The port used by the JPro Loadbalancer. |
 | one.jpro.loadbalancer.zip | auto | The zip file containing the JPro Server. |
+| one.jpro.loadbalancer.appFolder |  | An exploded release folder to run the JPro Servers from directly (no zip; servers start via `bin/start-server.sh`). Used automatically when the loadbalancer ships inside the release (`useLoadbalancer`). |
 | one.jpro.loadbalancer.zipFolderName | auto | The folder of the zip file. |
 | one.jpro.loadbalancer.vmFolder | vms | The folder which will contain the unzipped JPro Servers. |
-| one.jpro.loadbalancer.startPort | 8100 | The first port used by the JPro Servers. |
 | one.jpro.loadbalancer.localServerCount | 4 | The maximum amount of JPro Local servers to run in parallel. |
-| one.jpro.loadbalancer.sessionsPerServer | 1 | The maximum amount of JPro sessions to run in parallel inside of one JPro Server. If `-1` is set, then virtually an unlimited number of sessions per server is allowed, limited only by the server CPU and memory resources. |
+| one.jpro.loadbalancer.instancesPerServer | 1 | The maximum amount of JPro sessions to run in parallel inside of one JPro Server. If `-1` is set, then virtually an unlimited number of sessions per server is allowed, limited only by the server CPU and memory resources. |
 | one.jpro.loadbalancer.warmedUpServers | 1 | The number of JPro Servers to always be kept running, up and ready, before they are demanded. |
 | one.jpro.loadbalancer.vmArguments | "" | A list of arguments provided to the JPro Server. They are split by " " and support escaping with "\" |
 | one.jpro.loadbalancer.serverTimeoutTime | 60 | The server timeout is the time we wait to receive a response after sending a request |
@@ -1398,17 +1641,18 @@ The following parameters can be set in the `application.properties` file:
 | one.jpro.loadbalancer.serverJavaHome | "" | The path to the Java home directory that will be used during the start of each local JPro Server. |
 | one.jpro.loadbalancer.reuseUnzippedFolder | true | Control whether the JPro Loadbalancer should reuse the unzipped folder of the JPro Server. |
 | one.jpro.loadbalancer.userHome | shared | The system user's home directory is shared between JPro server instances. |
+| one.jpro.loadbalancer.workingDir | isolated | The working directory the app runs in. `isolated` = each server runs in its own slot dir; `shared` = all servers run in the loadbalancer's working dir; `shared:~/some/folder` = all servers run in that folder. Servers always keep their `RUNNING_PID` and logs in their isolated slot dir. |
 | one.jpro.loadbalancer.printEnvironment | false | Prints the environment values available for JPro Loadbalancer during startup. |
 | one.jpro.loadbalancer.printConfig | false | Prints the configuration of the JPro Loadbalancer during startup. |
 | one.jpro.loadbalancer.logToJsonFormat | false | Logs the structured messages in JSON format. |
 | one.jpro.loadbalancer.parent.pid | "" | The PID of the parent process. When the parent process is stopped, the JPro Loadbalancer stops as well. |
-| one.jpro.loadbalancer.apiKey | "" | API key for the loadbalancer's admin endpoints (`/loadbalancer/status`, `/jpro/api/instances`). When set, access requires the `X-JPro-API-Key: <value>` request header. Takes precedence over `adminUsername`/`adminPassword` if both are configured. |
+| one.jpro.loadbalancer.apiKey | "" | API key for the loadbalancer's admin endpoints (`/jpro/loadbalancer/status`, `/jpro/api/instances`). When set, access requires the `X-JPro-API-Key: <value>` request header. Takes precedence over `adminUsername`/`adminPassword` if both are configured. |
 | one.jpro.loadbalancer.adminUsername | "" | Basic Auth username for the loadbalancer's admin endpoints. Set together with `adminPassword` to enable browser-friendly access. Ignored when `apiKey` is set. |
 | one.jpro.loadbalancer.adminPassword | "" | Basic Auth password for the loadbalancer's admin endpoints. Set together with `adminUsername`. When `apiKey`, `adminUsername`, and `adminPassword` are all empty and `devMode` is off, admin endpoints return 403. |
 | one.jpro.loadbalancer.jproServerApiKey | auto | The API key passed to child JPro server instances (`jpro.apiKey`), used by the loadbalancer to query their `/jpro/api/instances` endpoint. When set to `auto` (default), a secure random key is auto-generated at startup. Set to a custom value to use a specific key. In dev mode with `auto` or empty, the key is not passed to child servers. |
 | one.jpro.loadbalancer.devMode | false | When true, security features are relaxed for local development: admin endpoints are accessible without an API key, and `jproServerApiKey` is not passed to child servers unless explicitly configured. Do not use in production. |
 | one.jpro.loadbalancer.serverAccessToken | "" (auto-generate) | Controls the server access token for secure loadbalancer-to-instance communication. When empty (default), a random token is auto-generated at startup. Set to `disabled` to turn off the feature. Set to a custom value to use a specific token. |
-| one.jpro.loadbalancer.localServerTLS | true | Enables TLS encryption for communication between the loadbalancer and local JPro server instances. A self-signed certificate is auto-generated at startup. Set to `false` to disable. External servers are not affected — they can use HTTPS independently via their URL configuration. |
+| one.jpro.loadbalancer.localServerTLS | true | Enables TLS encryption for communication between the loadbalancer and local JPro server instances. A self-signed certificate is auto-generated at startup. Set to `false` to disable. External servers are not affected; they can use HTTPS independently via their URL configuration. |
 
 ### Configure `one.jpro.loadbalancer.userHome` property
 
@@ -1421,6 +1665,9 @@ The `one.jpro.loadbalancer.userHome` property controls how the user's home direc
 | isolated | The user's home directory is isolated between JPro server instances. This is useful when each instance needs an empty user's directory. |
 | isolated:/some/file.zip | The user's home directory is isolated between JPro server instances. The provided zip file content is extracted and used as an user's home directory. |
 | isolated:./some/folder | The user's home directory is isolated between JPro server instances. The provided directory content is copied and used as an user's home directory. |
+| persistent | Each server slot gets its own user's home directory, which is kept when the slot's server restarts and cleared on the slot's first start after the loadbalancer restarts. This is useful for caches that only one JVM may use at a time. |
+| persistent:/some/file.zip | Like `persistent`. Whenever the user's home directory is cleared, the provided zip file content is extracted into it. |
+| persistent:./some/folder | Like `persistent`. Whenever the user's home directory is cleared, the provided directory content is copied into it. |
 
 Some example values for `one.jpro.loadbalancer.userHome` property;
 
@@ -1431,6 +1678,9 @@ one.jpro.loadbalancer.userHome = shared:./some/folder
 one.jpro.loadbalancer.userHome = isolated
 one.jpro.loadbalancer.userHome = isolated:/some/file.zip
 one.jpro.loadbalancer.userHome = isolated:./some/folder
+one.jpro.loadbalancer.userHome = persistent
+one.jpro.loadbalancer.userHome = persistent:/some/file.zip
+one.jpro.loadbalancer.userHome = persistent:./some/folder
 ```
 
 ### Logging properties
@@ -1446,8 +1696,32 @@ Because the JPro Loadbalancer is technically a simple [Spring Boot server](https
 
 ## Windows service
 
-To use the [Windows service wrapper](https://github.com/winsw/winsw), we have to do 2 things as a preparation.
-The steps happen in the same folder, which is used to place the application.conf and the jpro-loadbalancer jar.
+Set the Gradle/Maven plugin option `includeWindowsService = true` (see Build configuration) to bundle an
+[NSSM](https://nssm.cc)-based installer in the release's `bin/` folder. Run `install.bat` as Administrator to register it as a Windows service;
+`uninstall.bat`, `start-service.bat`, `stop-service.bat`, `restart-service.bat` manage it afterwards.
+
+NSSM itself is not bundled. Download it from [nssm.cc](https://nssm.cc/download), copy its `win64/nssm.exe` into your project (e.g. as `nssm/nssm.exe`),
+and add it to the release as `bin/win64/nssm.exe` (use `bin/win32/nssm.exe` for 32-bit Windows):
+
+```groovy
+jpro {
+    includeWindowsService = true
+    jproReleaseFiles << jpro.JProReleaseFile(new File(projectDir, "nssm/nssm.exe"), "/bin/win64/nssm.exe")
+}
+```
+
+```xml
+<includeWindowsService>true</includeWindowsService>
+<jproReleaseFiles>
+    <JProReleaseFile>
+        <inputFile>${project.basedir}/nssm/nssm.exe</inputFile>
+        <outputFile>/bin/win64/nssm.exe</outputFile>
+    </JProReleaseFile>
+</jproReleaseFiles>
+```
+
+Alternatively, use the [Windows service wrapper](https://github.com/winsw/winsw) directly. It needs two setup steps,
+both in the folder that holds `application.properties` (or `jpro.conf`) and the jpro-loadbalancer jar.
 
 First, download the WindowsServiceWrapper exe, and rename it to the name you want your service to have.
 You can find the releases on its [GitHub Release page](https://github.com/winsw/winsw/releases).
